@@ -18,26 +18,27 @@ for name in os.listdir(mainPath) :
 
     pFolderName    = os.listdir(container)
 
-    if len(pFolderName) == 5 :
-        fullFolderName = os.path.join(container , pFolderName[0])
-        print(name)
+    if len(pFolderName) > 5 :
+        fullFolderName = container
     else :
-        continue
+        fullFolderName = os.path.join(container , pFolderName[0])
 
+    
     try :
-        os.mkdir(os.path.join("PSMA nii" , name))
+        os.makedirs(os.path.join("PSMA nii" , name , "Dicom"))
     except :
         pass
 
 
     for file in os.listdir(fullFolderName) :
-        if "CTACL" in file :
+        f = file.lower()
+        if "ctacl" in f and ("2.5mm" in f or "1.25mm" in f) and ("75min" not in f): 
             shutil.copy(
                 os.path.join(fullFolderName , file) ,
-                os.path.join("PSMA nii" , name)
+                os.path.join("PSMA nii" , name , "Dicom")
             )
-        elif "IRAC" in file :
+        elif "irac" in f and "fov1" not in f :
             shutil.copy(
                 os.path.join(fullFolderName , file) ,
-                os.path.join("PSMA nii" , name)
+                os.path.join("PSMA nii" , name , "Dicom")
             )
