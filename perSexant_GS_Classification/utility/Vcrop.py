@@ -1,6 +1,5 @@
 import tensorflow as tf
 import nibabel as nib
-import SimpleITK as sitk
 import numpy as np
 import nrrd
 

@@ -7,6 +7,12 @@ from scipy import ndimage
 def read_img(imgPath , labelTensor) :
     pass
 
+class subList(list) :
+    def substitute(self , s1 , s2) :
+        temp = self[s1]
+        self[s1] = self[s2]
+        self[s2] = temp
+
 def nrrd2Nifti(nrrdFile : str , output: str) :
     data , header = nrrd.read(nrrdFile)
     space = header["space"]
@@ -44,43 +50,6 @@ def nrrd2Nifti(nrrdFile : str , output: str) :
     )
 
     nib.save(nifiImg , output)
-
-class multiWindowStacking :
-    def __init__(self  , *ranges):
-        self.ranges = tf.convert_to_tensor(list(ranges) , dtype=tf.float64)
-    def WindowStacking(self , img_arr , label_arr) : # graph compatibale
-        def cond(rng , i , img_arr , stackedWindows) :
-            return i < tf.shape(rng)[0]
-        def body(rng , i , img_arr , stackedWindows) :
-            wl = rng[i][0]
-            ww = rng[i][1]
-            minHU = wl - (ww/2)
-            maxHU = wl + (ww/2)
-            windowChannel  = tf.expand_dims(tf.clip_by_value(img_arr , minHU , maxHU) , axis=0)
-            stackedWindows = tf.concat([stackedWindows , windowChannel] , axis=0)
-            i+=1
-            return rng , i , img_arr , stackedWindows
-        _ , _ , _ , windows = tf.while_loop(
-            cond ,
-            body ,
-            loop_vars=[
-                self.ranges ,
-                0 , 
-                img_arr ,
-                tf.expand_dims(tf.zeros(tf.shape(img_arr) , dtype=tf.float64) , axis=0)
-            ] , 
-            shape_invariants = [
-                self.ranges.get_shape(),
-                tf.TensorShape(()) ,
-                img_arr.get_shape() , 
-                tf.TensorShape([None , None , None , None])
-            ]
-        )
-        #---
-        img_arr   = windows[1: , : , : , :]
-        label_arr = tf.tile(tf.expand_dims(label_arr , axis=0) , [tf.shape(self.ranges)[0] , 1 , 1 , 1])
-        #---
-        return img_arr , label_arr
 
 class randomGeo : # should be wrapped with py func
     def __init__(self , p):
@@ -174,7 +143,6 @@ def channelize(img , label) :
     label = tf.expand_dims(label , axis=0)
     return img , label
 
-
 def convert_to_channel_last(img , label) :
     img = tf.transpose(
         img , 
@@ -207,7 +175,6 @@ def cast16(img , label) :
     
     return img , label
 
-
 class setShape :
     def __init__(self , imgShape  , labelShape):
         self.imgShape   = imgShape
@@ -217,6 +184,7 @@ class setShape :
         label.set_shape(self.labelShape)
         
         return img , label
+
 def normalize(img , label) :
     max   = tf.math.reduce_max(
         img , 
@@ -231,5 +199,3 @@ def normalize(img , label) :
     n_img = (img - min)/(max - min)
     return n_img , label
 
-class histogramWindowDefine() :
-    pass

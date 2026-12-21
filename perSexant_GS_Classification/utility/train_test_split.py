@@ -1,14 +1,6 @@
 import numpy as np
-from pprint import pprint
+from tools import subList
 
-class subList(list) :
-    def substitute(self , s1 , s2) :
-        temp = self[s1]
-        self[s1] = self[s2]
-        self[s2] = temp
-
-
-#----
 
 def stratified_CV_split(sets , n_fold , shuffle=False , seed=None) :
     if seed != None :
